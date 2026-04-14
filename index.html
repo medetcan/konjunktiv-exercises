@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konjunktiv II — Interaktive Übungen</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f0f4f8;color:#1a202c;min-height:100vh}
+
+header{background:linear-gradient(135deg,#1a365d,#2b6cb0);color:#fff;padding:2rem 1rem;text-align:center}
+header h1{font-size:2.1rem;font-weight:700;letter-spacing:-.5px}
+header p{margin-top:.3rem;opacity:.8;font-size:1rem}
+.progress-track{max-width:480px;margin:1.1rem auto .35rem;background:rgba(255,255,255,.25);border-radius:999px;height:10px;overflow:hidden}
+.progress-fill{background:#68d391;height:100%;border-radius:999px;transition:width .4s ease;width:0}
+.score-text{font-size:.85rem;opacity:.85}
+
+.tab-nav{background:#fff;border-bottom:1px solid #e2e8f0;display:flex;overflow-x:auto;padding:0 .5rem;position:sticky;top:0;z-index:10;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.tab-btn{padding:.85rem 1rem;border:none;background:none;cursor:pointer;font-size:.82rem;font-weight:600;color:#718096;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .15s,border-color .15s;display:flex;align-items:center;gap:.3rem}
+.tab-btn:hover{color:#2b6cb0}
+.tab-btn.active{color:#2b6cb0;border-bottom-color:#2b6cb0}
+.tab-score{font-size:.68rem;padding:.1rem .35rem;border-radius:999px;background:#edf2f7;color:#718096;font-weight:700;min-width:1rem;text-align:center}
+.tab-btn.active .tab-score{background:#ebf8ff;color:#2b6cb0}
+.tab-score.perfect{background:#c6f6d5!important;color:#276749!important}
+
+.section{display:none;max-width:780px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.section.active{display:block}
+
+.section-intro{background:#fff;border-radius:12px;padding:1.5rem;margin-bottom:1.1rem;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.section-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#a0aec0;margin-bottom:.3rem}
+.section-intro h2{font-size:1.3rem;color:#1a202c;margin-bottom:.75rem}
+.section-intro>.main-desc{color:#4a5568;font-size:.93rem;line-height:1.7;margin-bottom:.9rem}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.9rem}
+.info-box{background:#f7fafc;border-radius:8px;padding:.8rem 1rem;border:1px solid #e2e8f0}
+.info-box.full{grid-column:1/-1}
+.info-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#4299e1;margin-bottom:.45rem}
+.info-box p,.info-box li{font-size:.875rem;color:#4a5568;line-height:1.6}
+.info-box ul{padding-left:1.1rem}
+.info-box li{margin-bottom:.15rem}
+.info-box strong{color:#2d3748}
+.info-box em{color:#553c9a;font-style:normal;font-weight:600}
+.warn-box{background:#fffaf0;border:1px solid #f6ad55;border-radius:8px;padding:.7rem 1rem;grid-column:1/-1}
+.warn-box .info-title{color:#c05621}
+
+.example-box{background:#ebf8ff;border-left:3px solid #4299e1;border-radius:0 8px 8px 0;padding:.7rem 1rem;font-size:.93rem;color:#2c5282}
+.example-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#63b3ed;margin-bottom:.3rem}
+
+.completion-banner{background:linear-gradient(135deg,#276749,#48bb78);color:#fff;border-radius:10px;padding:1.2rem 1.5rem;text-align:center;margin-bottom:1rem;display:none}
+.completion-banner.show{display:block}
+.completion-banner h3{font-size:1.1rem;margin-bottom:.2rem}
+.completion-banner p{opacity:.85;font-size:.88rem}
+
+.ex-card{background:#fff;border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:.8rem;box-shadow:0 1px 4px rgba(0,0,0,.06);border-left:3px solid transparent;transition:border-color .2s,box-shadow .2s}
+.ex-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.ex-card.correct{border-left-color:#48bb78}
+.ex-card.wrong{border-left-color:#fc8181}
+
+.ex-num{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#cbd5e0;margin-bottom:.45rem}
+.ex-text{font-size:1rem;line-height:1.85;color:#2d3748}
+
+.blank-input{border:none;border-bottom:2px solid #63b3ed;font-size:1rem;font-family:inherit;color:#2d3748;width:145px;text-align:center;outline:none;background:transparent;padding:0 4px 1px;margin:0 2px;transition:border-color .2s,color .2s}
+.blank-input:focus{border-bottom-color:#2b6cb0}
+.blank-input.is-correct{border-bottom-color:#48bb78;color:#276749;font-weight:600}
+.blank-input.is-wrong{border-bottom-color:#fc8181;color:#c53030}
+.blank-input:disabled{cursor:default}
+.hint-text{color:#a0aec0;font-style:italic;font-size:.9em}
+
+.choice-opts{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
+.choice-btn{padding:.42rem .9rem;border:2px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:.88rem;font-family:inherit;color:#4a5568;transition:all .15s;font-weight:500;text-align:left}
+.choice-btn:hover:not(:disabled){border-color:#63b3ed;color:#2b6cb0;background:#ebf8ff}
+.choice-btn.selected{border-color:#63b3ed;background:#ebf8ff;color:#2b6cb0}
+.choice-btn.is-correct{border-color:#48bb78;background:#f0fff4;color:#276749}
+.choice-btn.is-wrong{border-color:#fc8181;background:#fff5f5;color:#c53030}
+.choice-btn.show-correct{border-color:#48bb78;background:#f0fff4;color:#276749}
+.choice-btn:disabled{cursor:default}
+
+.ex-actions{display:flex;align-items:center;gap:.7rem;margin-top:.7rem;flex-wrap:wrap}
+.check-btn{padding:.35rem .85rem;background:#4299e1;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.83rem;font-weight:600;font-family:inherit;transition:background .15s}
+.check-btn:hover:not(:disabled){background:#2b6cb0}
+.check-btn:disabled{background:#bee3f8;cursor:not-allowed}
+
+.feedback-msg{font-size:.86rem;display:none}
+.feedback-msg.show{display:inline}
+.feedback-msg.ok{color:#276749}
+.feedback-msg.err{color:#c53030}
+
+.expl{font-size:.8rem;color:#718096;margin-top:.35rem;display:none;line-height:1.6;font-style:italic;border-top:1px solid #f0f4f8;padding-top:.35rem}
+.expl.show{display:block}
+
+.section-footer{display:flex;justify-content:space-between;align-items:center;margin-top:1.4rem;padding-top:1rem;border-top:1px solid #e2e8f0;flex-wrap:wrap;gap:.5rem}
+.sec-score{font-size:.9rem;color:#4a5568;font-weight:500}
+.footer-btns{display:flex;gap:.5rem}
+.btn-ghost{padding:.45rem .9rem;background:#fff;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:.83rem;font-family:inherit;color:#4a5568;transition:all .15s}
+.btn-ghost:hover{border-color:#4299e1;color:#2b6cb0}
+.btn-next{padding:.45rem 1.1rem;background:#4299e1;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.83rem;font-family:inherit;font-weight:600;transition:background .15s}
+.btn-next:hover{background:#2b6cb0}
+
+@media(max-width:580px){
+  header h1{font-size:1.5rem}
+  .blank-input{width:110px}
+  .tab-btn{padding:.7rem .6rem;font-size:.76rem}
+  .info-grid{grid-template-columns:1fr}
+  .info-box.full,.warn-box{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Konjunktiv II</h1>
+  <p>Interaktive Übungen — 6 Verwendungsfälle × 15 Aufgaben</p>
+  <div class="progress-track"><div class="progress-fill" id="pFill"></div></div>
+  <div class="score-text" id="pText">0 von 90 Aufgaben richtig beantwortet</div>
+</header>
+
+<nav class="tab-nav" id="tabNav"></nav>
+<main id="main"></main>
+
+<script>
+const SECTIONS = [
+  {
+    id:'irrealis',
+    title:'Irrealis',
+    label:'1. Hypothetische Bedingungen',
+    descHtml:`
+      <p class="main-desc">Der <strong>Irrealis</strong> (lat. <em>irrealis</em> = unwirklich) beschreibt Situationen, die der Wirklichkeit widersprechen oder rein hypothetisch sind. Er beantwortet die Frage: <em>„Was wäre, wenn …?"</em> – und impliziert dabei, dass die Bedingung in der Realität nicht erfüllt ist.</p>
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-title">Bildung des Konjunktiv II</div>
+          <ul>
+            <li><strong>sein</strong> → <em>wäre</em></li>
+            <li><strong>haben</strong> → <em>hätte</em></li>
+            <li>Schwache Verben: Präteritumstamm<br>wohnen → <em>wohnten</em> | sagen → <em>sagte</em></li>
+            <li>Starke Verben: Präteritum + Umlaut<br>fahren → <em>führe</em> | kommen → <em>käme</em></li>
+            <li>Häufig bevorzugt: <strong>würde + Infinitiv</strong></li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <div class="info-title">Satzstruktur</div>
+          <ul>
+            <li>Wenn-Satz: Verb <strong>ans Ende</strong></li>
+            <li>Hauptsatz: Verb an <strong>Position 2</strong></li>
+            <li><em>Wenn ich Zeit hätte, würde ich helfen.</em></li>
+            <li>Auch ohne „wenn" möglich:<br><em>Hätte ich Zeit, würde ich helfen.</em></li>
+            <li>Vergangenheit: hätte/wäre + <strong>Partizip II</strong><br><em>Wenn er gekommen wäre, ...</em></li>
+          </ul>
+        </div>
+        <div class="warn-box">
+          <div class="info-title">⚠ Häufige Fehler</div>
+          <p>Den Indikativ (hatte, war) mit dem Konjunktiv II (hätte, wäre) verwechseln. „Wenn ich Zeit <u>hatte</u>" klingt wie eine Erinnerung an früher – <strong>nicht</strong> wie ein Irrealis!</p>
+        </div>
+      </div>`,
+    example:'Wenn ich mehr Zeit <strong>hätte</strong>, <strong>würde</strong> ich jeden Tag Sport machen.',
+    ex:[
+      {t:'fill',q:'Wenn ich mehr Geld ___ (haben), würde ich die Welt bereisen.',a:['hätte'],e:'haben → hätte (Konjunktiv II, ich/er-Form). Im Wenn-Satz steht das Verb am Ende.'},
+      {t:'fill',q:'Wenn es nicht so kalt ___ (sein), würden wir draußen sitzen.',a:['wäre'],e:'sein → wäre. Das ist eine der wichtigsten Konjunktiv-II-Formen überhaupt!'},
+      {t:'fill',q:'Wenn wir mehr Zeit ___ (haben), könnten wir mehr lernen.',a:['hätten'],e:'haben → hätten (wir-Form). Beide Satzteile stehen im Konjunktiv II.'},
+      {t:'fill',q:'Wenn er fleißiger ___ (sein), würde er die Prüfung bestehen.',a:['wäre'],e:'sein → wäre. Der Wenn-Satz beschreibt eine Bedingung, die nicht der Realität entspricht.'},
+      {t:'fill',q:'Wenn ich Ärztin ___ (sein), würde ich vielen Menschen helfen.',a:['wäre'],e:'sein → wäre. Irrealis der Gegenwart: Ich bin keine Ärztin, aber wenn …'},
+      {t:'fill',q:'Wenn du mir helfen ___ (würde-Form, du), wäre ich sehr dankbar.',a:['würdest'],e:'würde → würdest (du-Form). Konjugation: ich würde, du würdest, er würde, wir würden, ihr würdet, sie würden.'},
+      {t:'fill',q:'Wenn wir in Paris ___ (wohnen), könnten wir den Eiffelturm täglich sehen.',a:['wohnten','wohnen würden','würden wohnen'],e:'wohnen → wohnten (schwaches Verb: Präteritumstamm ohne Umlaut). Alternativ: würden wohnen.'},
+      {t:'fill',q:'Wenn er die Wahrheit ___ (sagen), würde ich ihm glauben.',a:['sagte','sagen würde','würde sagen'],e:'sagen → sagte (schwaches Verb). Im Alltag oft: würde sagen.'},
+      {t:'fill',q:'Wenn ich nicht so müde ___ (sein), würde ich tanzen gehen.',a:['wäre'],e:'sein → wäre. Der Irrealis impliziert: Ich bin sehr müde und gehe deshalb nicht tanzen.'},
+      {t:'fill',q:'Wenn es kein Stau ___ (geben), würden wir früher ankommen.',a:['gäbe','geben würde'],e:'geben → gäbe (starkes Verb: gab + Umlaut). Oder: geben würde.'},
+      {t:'fill',q:'Wenn ich damals besser aufgepasst ___ (haben), hätte ich alles verstanden.',a:['hätte'],e:'Konjunktiv II der Vergangenheit: hätte + Partizip II. Bezug auf eine vergangene Situation, die anders hätte sein können.'},
+      {t:'fill',q:'Wenn wir kein Auto ___ (haben), müssten wir die Bahn nehmen.',a:['hätten'],e:'haben → hätten (wir-Form). Beide Teile stehen im Konjunktiv II.'},
+      {t:'fill',q:'Wenn er mehr Geduld ___ (haben), käme er besser mit anderen aus.',a:['hätte'],e:'haben → hätte. Auch „kommen → käme" ist hier Konjunktiv II (starkes Verb: kam + Umlaut).'},
+      {t:'fill',q:'Wenn du nicht so laut ___ (sein), würden die anderen schlafen können.',a:['wärst','wärest'],e:'sein → wärst/wärest (du-Form). Konjugation: ich wäre, du wär(e)st, er wäre, wir wären.'},
+      {t:'choice',q:'Welcher Satz steht im Konjunktiv II (Irrealis)?',opts:['Wenn ich reich bin, reise ich viel.','Wenn ich reich wäre, würde ich viel reisen.','Als ich reich war, reiste ich viel.','Obwohl ich arm bin, reise ich trotzdem.'],ci:1,e:'„wäre" und „würde" sind eindeutige Signalformen des Konjunktiv II. Satz 1 ist Indikativ (reale Bedingung), Satz 3 beschreibt die Vergangenheit.'}
+    ]
+  },
+  {
+    id:'bitten',
+    title:'Höfliche Bitten',
+    label:'2. Höfliche Bitten & Anfragen',
+    descHtml:`
+      <p class="main-desc">Im Deutschen ist Höflichkeit in der Sprache sehr wichtig. Der Konjunktiv II macht Bitten, Anfragen und Wünsche deutlich indirekter, weicher und damit höflicher. Im Berufsleben und bei formellen Situationen ist diese Form unverzichtbar.</p>
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-title">Häufige höfliche Formen</div>
+          <ul>
+            <li><strong>können</strong> → <em>könnte(n/st)</em><br>Könnten Sie …? / Könntest du …?</li>
+            <li><strong>werden</strong> → <em>würde(n/st)</em><br>Würden Sie …? / Würdest du …?</li>
+            <li><strong>dürfen</strong> → <em>dürfte</em><br>Dürfte ich …? (um Erlaubnis bitten)</li>
+            <li><strong>mögen</strong> → <em>möchte</em><br>Ich möchte … (Wunsch äußern)</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <div class="info-title">Höflichkeitsskala</div>
+          <ul>
+            <li>😬 „Gib mir das Buch!" (Imperativ)</li>
+            <li>😐 „Kannst du mir das Buch geben?" (Indikativ)</li>
+            <li>🙂 „Könntest du mir das Buch geben?" (Konj. II)</li>
+            <li>😊 „Könntest du mir bitte das Buch geben?" (+ bitte)</li>
+            <li>😊 „Wäre es möglich, mir das Buch zu geben?" (indirekt)</li>
+          </ul>
+        </div>
+        <div class="info-box full">
+          <div class="info-title">Typische Formeln</div>
+          <p><em>Könnten/Würden Sie bitte …?</em> · <em>Dürfte ich …?</em> · <em>Ich hätte gerne …</em> · <em>Wäre es möglich, …?</em> · <em>Es wäre nett, wenn Sie …</em></p>
+        </div>
+      </div>`,
+    example:'<strong>Könnten</strong> Sie mir bitte helfen? / <strong>Würden</strong> Sie bitte leiser sprechen?',
+    ex:[
+      {t:'fill',q:'___ Sie mir bitte helfen? (können)',a:['könnten'],e:'können → könnten (Sie-Form). Die Sie-Form von könnte ist könnten – identisch mit der Konjunktiv-II-Pluralform.'},
+      {t:'fill',q:'___ du mir das Salz reichen? (können)',a:['könntest'],e:'können → könntest (du-Form). Diese Form ist in Alltagsgesprächen sehr gebräuchlich.'},
+      {t:'fill',q:'___ Sie bitte etwas leiser sprechen? (würden)',a:['würden'],e:'würden (Sie-Form). Wird oft mit „bitte" kombiniert, um noch höflicher zu klingen.'},
+      {t:'fill',q:'___ ich kurz das Fenster öffnen? (dürfen)',a:['dürfte'],e:'dürfen → dürfte (ich-Form). Dürfte ich …? ist eine sehr höfliche Art, um Erlaubnis zu bitten.'},
+      {t:'fill',q:'Ich ___ gerne einen Tee. (möchten)',a:['möchte','hätte gerne'],e:'möchten → möchte (ich-Form). „Möchte" ist der Konjunktiv II von mögen und eine der häufigsten Formen im Deutschen.'},
+      {t:'fill',q:'___ es möglich sein, morgen vorbeizukommen? (sein)',a:['wäre'],e:'sein → wäre. „Wäre es möglich, …?" ist eine sehr höfliche, indirekte Formulierung.'},
+      {t:'fill',q:'___ du mir einen Gefallen tun? (können)',a:['könntest'],e:'können → könntest (du-Form). Im Vergleich: „Kannst du …?" ist direkter und weniger höflich.'},
+      {t:'fill',q:'___ Sie bitte einen Moment warten? (würden)',a:['würden'],e:'würden (Sie-Form). Diese Formulierung hört man oft am Telefon oder in Büros.'},
+      {t:'fill',q:'___ ich Ihnen behilflich sein? (dürfen)',a:['dürfte'],e:'dürfen → dürfte. Diese Formulierung verwendet man, wenn man jemandem aktiv anbieten möchte zu helfen.'},
+      {t:'fill',q:'___ Sie mir sagen, wie ich zum Bahnhof komme? (können)',a:['könnten'],e:'könnten (Sie-Form). Eine häufige Formel bei Wegbeschreibungen.'},
+      {t:'fill',q:'Ich ___ gerne wissen, wann der Kurs beginnt. (würde-Form, ich)',a:['würde'],e:'würde (ich-Form). „Ich würde gerne wissen …" klingt höflicher als eine direkte Frage.'},
+      {t:'fill',q:'___ du das bitte für mich erledigen? (würden, du)',a:['würdest'],e:'würdest (du-Form). Die du-Form von würden ist würdest.'},
+      {t:'fill',q:'___ es Ihnen etwas ausmachen, leiser zu sein? (würde)',a:['würde'],e:'„Würde es Ihnen etwas ausmachen, …?" ist eine sehr indirekte und höfliche Bitte.'},
+      {t:'fill',q:'___ ich Sie kurz um Ihre Meinung bitten? (dürfen)',a:['dürfte'],e:'dürfen → dürfte. Formelle Bitte, jemanden um Feedback oder Auskunft zu bitten.'},
+      {t:'choice',q:'Welche Formulierung ist die höflichste Bitte?',opts:['Mach das sofort!','Mach das bitte.','Kannst du das machen?','Könntest du das bitte machen?'],ci:3,e:'Konjunktiv II (könntest) + bitte ist die höflichste Option. Der Imperativ (Mach!) ist die direkteste und unhöflichste Form.'}
+    ]
+  },
+  {
+    id:'wuensche',
+    title:'Wünsche',
+    label:'3. Wünsche & irreale Träume',
+    descHtml:`
+      <p class="main-desc">Mit dem Konjunktiv II lassen sich Wünsche ausdrücken, die <strong>nicht der Realität entsprechen</strong> – Träume und Sehnsüchte über die Gegenwart oder die Vergangenheit. Diese Konstruktion drückt oft Bedauern oder Sehnsucht aus.</p>
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-title">Typische Einleitungen</div>
+          <ul>
+            <li><strong>Ich wünschte, ...</strong> (ich wünschte, ich hätte …)</li>
+            <li><strong>Wenn … doch nur …!</strong> (Wenn er doch nur käme!)</li>
+            <li><strong>Hätte ich doch …!</strong> (Hätte ich doch mehr gelernt!)</li>
+            <li><strong>Wäre ich doch …!</strong> (Wäre ich doch früher aufgestanden!)</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <div class="info-title">Zeitbezug</div>
+          <ul>
+            <li><strong>Gegenwart:</strong> Konjunktiv II Präsens<br><em>Ich wünschte, er wäre hier.</em></li>
+            <li><strong>Vergangenheit:</strong> Konjunktiv II Perfekt<br><em>Ich wünschte, er wäre gekommen.</em><br>(hätte/wäre + Partizip II)</li>
+          </ul>
+        </div>
+        <div class="warn-box">
+          <div class="info-title">⚠ Wortstellung im Nebensatz</div>
+          <p>Nach „Ich wünschte, …" steht das konjugierte Verb <strong>am Ende des Nebensatzes</strong>: <em>Ich wünschte, ich hätte mehr Zeit.</em> Das Komma trennt Hauptsatz und Nebensatz.</p>
+        </div>
+      </div>`,
+    example:'Ich wünschte, ich <strong>könnte</strong> fliegen. / Wenn er doch nur <strong>käme</strong>!',
+    ex:[
+      {t:'fill',q:'Ich wünschte, ich ___ mehr Zeit. (haben)',a:['hätte'],e:'haben → hätte. Die Realität ist: Ich habe keine Zeit. Der Wunsch macht das deutlich.'},
+      {t:'fill',q:'Wenn ich doch nur mehr Geld ___ ! (haben)',a:['hätte'],e:'haben → hätte. „Wenn … doch nur …!" drückt einen sehnlichen, nicht erfüllten Wunsch aus.'},
+      {t:'fill',q:'Ich wünschte, es ___ wärmer. (sein)',a:['wäre'],e:'sein → wäre. Die Realität: Es ist kalt. Der Wunsch: Wenn es doch wärmer wäre!'},
+      {t:'fill',q:'Wenn sie doch nur ___ ! (kommen)',a:['käme','kommen würde'],e:'kommen → käme (starkes Verb: kam + Umlaut). Alternativ: kommen würde. Implikation: Sie kommt leider nicht.'},
+      {t:'fill',q:'Ich wünschte, ich ___ besser singen. (können)',a:['könnte'],e:'können → könnte. Modalverben bilden den Konjunktiv II mit Umlaut: konnte → könnte.'},
+      {t:'fill',q:'Wenn er doch nur die Wahrheit ___ ! (sagen)',a:['sagte','sagen würde'],e:'sagen → sagte (schwaches Verb). Im Alltag auch: sagen würde. Impliziert, dass er die Wahrheit nicht sagt.'},
+      {t:'fill',q:'Ich wünschte, wir ___ uns öfter sehen. (können)',a:['könnten'],e:'können → könnten (wir-Form). Drückt Bedauern über eine Situation aus, die man nicht ändern kann.'},
+      {t:'fill',q:'Wenn es doch nur nicht so laut ___ ! (sein)',a:['wäre'],e:'sein → wäre. Realität: Es ist laut. Wunsch: Ruhe.'},
+      {t:'fill',q:'Ich wünschte, ich ___ fliegen. (können)',a:['könnte'],e:'können → könnte. Ein klassischer, unwirklicher Wunsch. Realität: Menschen können nicht fliegen.'},
+      {t:'fill',q:'Wenn ich doch nur jünger ___ ! (sein)',a:['wäre'],e:'sein → wäre. Drückt Nostalgie oder Bedauern über das eigene Alter aus.'},
+      {t:'fill',q:'Ich wünschte, das Wetter ___ schöner. (sein)',a:['wäre'],e:'sein → wäre. Alltagswunsch, der zeigt: Ich bin mit dem aktuellen Wetter unzufrieden.'},
+      {t:'fill',q:'Wenn ich doch nur schneller laufen ___ ! (können)',a:['könnte'],e:'können → könnte. Das Modalverb steht im Konjunktiv II und bleibt am Ende des Satzes.'},
+      {t:'fill',q:'Ich wünschte, er ___ mir früher geschrieben. (haben)',a:['hätte'],e:'Konjunktiv II Perfekt: hätte + Partizip II (geschrieben). Bezug auf die Vergangenheit: Er hat nicht geschrieben, aber ich wünschte, er hätte es getan.'},
+      {t:'fill',q:'Wenn wir doch nur mehr Platz ___ ! (haben)',a:['hätten'],e:'haben → hätten (wir-Form). „Hätten wir doch nur …!" drückt Bedauern über eine aktuelle Situation aus.'},
+      {t:'choice',q:'Welche Konstruktion drückt einen irrealen Wunsch in der Gegenwart aus?',opts:['Ich hoffe, dass er kommt.','Ich wünsche, dass er kommt.','Ich wünschte, er käme.','Ich wünschte, er ist gekommen.'],ci:2,e:'„Ich wünschte, er käme" = irrealer Wunsch (Konjunktiv II). „Ich hoffe, dass er kommt" = reale Erwartung (Indikativ). „Ich wünschte, er ist gekommen" ist grammatisch falsch nach „wünschte".'}
+    ]
+  },
+  {
+    id:'wuerde',
+    title:'würde + Inf.',
+    label:'4. würde + Infinitiv',
+    descHtml:`
+      <p class="main-desc"><strong>würde + Infinitiv</strong> ist die am häufigsten verwendete Konjunktiv-II-Konstruktion im modernen Deutschen. Sie gilt als „Ersatzform", weil viele Konjunktiv-II-Formen starker Verben mit dem Präteritum identisch oder veraltet klingen.</p>
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-title">Konjugation von „würden"</div>
+          <ul>
+            <li>ich <em>würde</em></li>
+            <li>du <em>würdest</em></li>
+            <li>er/sie/es <em>würde</em></li>
+            <li>wir <em>würden</em></li>
+            <li>ihr <em>würdet</em></li>
+            <li>sie/Sie <em>würden</em></li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <div class="info-title">Wann verwenden?</div>
+          <ul>
+            <li>✅ Bei den meisten Verben: <em>würde schreiben, würde gehen</em></li>
+            <li>❌ NICHT bei <strong>sein</strong> → wäre</li>
+            <li>❌ NICHT bei <strong>haben</strong> → hätte</li>
+            <li>❌ NICHT bei <strong>Modalverben</strong> → könnte, müsste …</li>
+            <li>⚠ Der Infinitiv steht <strong>am Satzende</strong></li>
+          </ul>
+        </div>
+        <div class="info-box full">
+          <div class="info-title">Satzstruktur</div>
+          <p>Hauptsatz: Ich <em>würde</em> gerne nach Japan <em>reisen</em>. — Nebensatz: ..., dass ich gerne nach Japan <em>reisen würde</em>. Der Infinitiv steht immer am Ende.</p>
+        </div>
+      </div>`,
+    example:'Ich <strong>würde</strong> gerne reisen. / <strong>Würdest</strong> du mir helfen?',
+    ex:[
+      {t:'fill',q:'Ich ___ gerne nach Japan reisen.',a:['würde'],e:'würde (ich-Form). Infinitiv „reisen" steht am Satzende.'},
+      {t:'fill',q:'Er ___ das nie tun.',a:['würde'],e:'würde (er/sie/es-Form). Infinitiv „tun" am Ende.'},
+      {t:'fill',q:'___ du mir helfen?',a:['würdest'],e:'würdest (du-Form). Fragesatz: Verb an Position 1.'},
+      {t:'fill',q:'Wir ___ gerne mehr Zeit haben.',a:['würden'],e:'würden (wir-Form). Infinitiv „haben" am Satzende.'},
+      {t:'fill',q:'___ ihr morgen kommen?',a:['würdet'],e:'würdet (ihr-Form). Diese Form hört man seltener, da man das förmliche „würdet ihr" oft durch „würden Sie" ersetzt.'},
+      {t:'fill',q:'Sie (Plural) ___ das Problem lösen.',a:['würden'],e:'würden (sie-Form = 3. Person Plural). Identisch mit der Sie-Höflichkeitsform.'},
+      {t:'fill',q:'Ich ___ an deiner Stelle früher aufstehen.',a:['würde'],e:'würde. Diese Konstruktion – „An deiner Stelle würde ich …" – ist typisch für Ratschläge im Konjunktiv II.'},
+      {t:'fill',q:'___ Sie mir bitte das Formular zeigen?',a:['würden'],e:'würden (Sie-Form). Höfliche Bitte mit würde + Infinitiv.'},
+      {t:'fill',q:'Sie (she) ___ gerne Klavier spielen lernen.',a:['würde'],e:'würde (sie-Form, 3. Person Singular). Gleiche Form wie ich und er.'},
+      {t:'fill',q:'Ich ___ das Buch jedem wärmstens empfehlen.',a:['würde'],e:'würde (ich-Form). Häufige Formel bei Empfehlungen: „Ich würde … empfehlen."'},
+      {t:'fill',q:'___ du das wirklich tun?',a:['würdest'],e:'würdest (du-Form). Ausrufende oder zweifelnde Frage, oft mit Betonung auf „wirklich".'},
+      {t:'fill',q:'Wir ___ euch gerne öfter besuchen.',a:['würden'],e:'würden (wir-Form). Drückt eine höfliche Absicht oder einen Wunsch aus.'},
+      {t:'fill',q:'Er sagte, er ___ uns morgen besuchen.',a:['würde'],e:'würde (er-Form). Häufig in der indirekten Rede: „Er sagte, er würde …"'},
+      {t:'fill',q:'Ich ___ niemals lügen. Das wäre falsch.',a:['würde'],e:'würde (ich-Form). Moralische Aussage im Konjunktiv II: eine hypothetische Handlung, die ich ablehne.'},
+      {t:'choice',q:'Bei welchem Verb verwendet man NICHT „würde + Infinitiv", sondern eine eigene Konjunktiv-II-Form?',opts:['schreiben','gehen','haben','laufen'],ci:2,e:'„haben" hat eine eigene Konjunktiv-II-Form: hätte. Man sagt nicht „würde haben", sondern „hätte". Ebenso: sein → wäre, Modalverben → könnte, müsste etc.'}
+    ]
+  },
+  {
+    id:'modal',
+    title:'Modalverben',
+    label:'5. Modalverben im Konjunktiv II',
+    descHtml:`
+      <p class="main-desc">Die sechs deutschen Modalverben bilden den Konjunktiv II mit ihrer eigenen Form – <strong>nicht</strong> mit „würde". Sie werden sehr häufig verwendet, um Möglichkeiten, Ratschläge, Verpflichtungen oder Erlaubnisse auszudrücken.</p>
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-title">Konjunktiv-II-Formen</div>
+          <ul>
+            <li><strong>können</strong> → <em>könnte</em> (Umlaut)</li>
+            <li><strong>müssen</strong> → <em>müsste</em> (Umlaut)</li>
+            <li><strong>dürfen</strong> → <em>dürfte</em> (Umlaut)</li>
+            <li><strong>mögen</strong> → <em>möchte</em> (Umlaut)</li>
+            <li><strong>sollen</strong> → <em>sollte</em> (kein Umlaut!)</li>
+            <li><strong>wollen</strong> → <em>wollte</em> (kein Umlaut!)</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <div class="info-title">Verwendung</div>
+          <ul>
+            <li><strong>könnte</strong> → Möglichkeit<br><em>Das könnte klappen.</em></li>
+            <li><strong>müsste</strong> → logische Notwendigkeit<br><em>Er müsste schon da sein.</em></li>
+            <li><strong>sollte</strong> → Rat/Empfehlung<br><em>Du solltest mehr schlafen.</em></li>
+            <li><strong>dürfte</strong> → vorsichtige Vermutung<br><em>Das dürfte schwierig sein.</em></li>
+          </ul>
+        </div>
+        <div class="warn-box">
+          <div class="info-title">⚠ sollen und wollen</div>
+          <p><strong>sollen → sollte</strong> und <strong>wollen → wollte</strong> haben <u>keinen Umlaut</u>. Sie sehen wie Präteritumformen aus, sind aber Konjunktiv II! Der Kontext entscheidet: <em>Er sollte kommen</em> (Konj. II: Ratschlag) vs. <em>Er sollte kommen</em> (Prät.: er war vorgesehen zu kommen).</p>
+        </div>
+      </div>`,
+    example:'Du <strong>solltest</strong> mehr schlafen. / Ich <strong>könnte</strong> dir helfen.',
+    ex:[
+      {t:'fill',q:'Du ___ mehr schlafen. (sollen)',a:['solltest'],e:'sollen → solltest (du-Form). Konjunktiv II von sollen klingt wie Präteritum – kein Umlaut!'},
+      {t:'fill',q:'Er ___ eigentlich schon hier sein. (müssen)',a:['müsste'],e:'müssen → müsste. Drückt eine logische Erwartung aus: Ich erwarte, dass er da ist, aber er ist es nicht.'},
+      {t:'fill',q:'Ich ___ dir helfen, aber ich habe keine Zeit. (können)',a:['könnte'],e:'können → könnte. „Ich könnte … aber" = Möglichkeit, die durch ein Hindernis nicht realisiert wird.'},
+      {t:'fill',q:'Sie ___ das nicht tun. (sollen) [sie = she]',a:['sollte'],e:'sollen → sollte (er/sie/es-Form). Ein Rat oder eine Warnung: Es wäre besser, sie täte das nicht.'},
+      {t:'fill',q:'Wir ___ früher losfahren. (können)',a:['könnten'],e:'können → könnten (wir-Form). Drückt eine Möglichkeit oder einen Vorschlag aus.'},
+      {t:'fill',q:'Du ___ vorsichtiger sein. (müssen)',a:['müsstest'],e:'müssen → müsstest (du-Form). Ein Ratschlag mit Nachdruck: Es ist wirklich notwendig.'},
+      {t:'fill',q:'Ich ___ gerne mitkommen. (dürfen)',a:['dürfte'],e:'dürfen → dürfte (ich-Form). Drückt einen höflichen Wunsch aus oder bittet vorsichtig um Erlaubnis.'},
+      {t:'fill',q:'Sie ___ das Problem lösen. (können) [sie = they]',a:['könnten'],e:'können → könnten (sie-Form). Möglichkeit, die noch nicht realisiert wurde.'},
+      {t:'fill',q:'Er ___ eigentlich Bescheid wissen. (sollen)',a:['sollte'],e:'sollen → sollte. Drückt eine Erwartung aus: Er ist eigentlich in der Pflicht, es zu wissen.'},
+      {t:'fill',q:'Er ___ nicht so viel Süßes essen. (sollen)',a:['sollte'],e:'sollen → sollte. Rat oder Empfehlung, häufig medizinisch oder gesundheitlich gemeint.'},
+      {t:'fill',q:'Ich ___ gerne mehr reisen. (wollen)',a:['wollte'],e:'wollen → wollte (kein Umlaut!). Drückt einen unerfüllten Wunsch aus. Vorsicht: Gleiche Form wie Präteritum!'},
+      {t:'fill',q:'Du ___ wirklich mal mit ihm reden. (sollen)',a:['solltest'],e:'sollen → solltest (du-Form). Nachdrücklicher Rat. „Wirklich" verstärkt die Empfehlung.'},
+      {t:'fill',q:'Wir ___ das unbedingt besprechen. (müssen)',a:['müssten'],e:'müssen → müssten (wir-Form). Notwendigkeit, die noch nicht erfüllt wurde.'},
+      {t:'fill',q:'Das ___ die Lösung sein. (dürfen)',a:['dürfte'],e:'dürfen → dürfte. Vorsichtige Vermutung: Das ist wahrscheinlich die Lösung. Häufig in formellen Texten.'},
+      {t:'choice',q:'Welche Konjunktiv-II-Form von „können" ist korrekt für die 1. Person Plural (wir)?',opts:['kann','konnten','könnten','gekonnt'],ci:2,e:'können → konnte (Prät.) → könnte (Konj. II). Wir-Form: könnten. Die Konjunktiv-II-Formen der Modalverben enden auf -(e)n für wir/sie/Sie und -(e)st für du.'}
+    ]
+  },
+  {
+    id:'alsob',
+    title:'als ob / als wenn',
+    label:'6. als ob / als wenn',
+    descHtml:`
+      <p class="main-desc"><strong>„Als ob"</strong> und <strong>„als wenn"</strong> bedeuten „as if" und beschreiben ein Verhalten oder eine Erscheinung, die nicht der Realität entspricht. Das Verb des Nebensatzes steht im Konjunktiv II <strong>am Satzende</strong>.</p>
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-title">Drei mögliche Strukturen</div>
+          <ul>
+            <li><strong>als ob</strong> + Konj. II (Ende)<br><em>Er tut so, <u>als ob</u> er müde <u>wäre</u>.</em></li>
+            <li><strong>als wenn</strong> + Konj. II (Ende)<br><em>Er sieht aus, <u>als wenn</u> er krank <u>wäre</u>.</em></li>
+            <li><strong>als</strong> + Konj. II (invertiert)<br><em>Er tut so, <u>als wäre</u> er müde.</em></li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <div class="info-title">Zeitbezug</div>
+          <ul>
+            <li><strong>Gleichzeitig (Gegenwart):</strong><br>Konj. II Präsens: <em>als ob er krank wäre</em></li>
+            <li><strong>Vorzeitig (Vergangenheit):</strong><br>Konj. II Perfekt: <em>als ob er krank gewesen wäre</em> / <em>als ob er es gesehen hätte</em></li>
+          </ul>
+        </div>
+        <div class="warn-box">
+          <div class="info-title">⚠ Häufiger Fehler</div>
+          <p>Nach „als ob" KEIN Indikativ! ❌ <em>Er tut so, als ob er alles weiß.</em> ✅ <em>Er tut so, als ob er alles wüsste.</em> Der Konjunktiv II signalisiert, dass der Inhalt des Nebensatzes unwahr ist.</p>
+        </div>
+      </div>`,
+    example:'Er tut so, als ob er alles <strong>wüsste</strong>. / Sie sieht aus, als <strong>wäre</strong> sie krank.',
+    ex:[
+      {t:'fill',q:'Er tut so, als ob er alles ___ (wissen).',a:['wüsste','wissen würde'],e:'wissen → wüsste (starkes Verb: wusste + Umlaut). Bedeutung: Er weiß es in Wirklichkeit nicht.'},
+      {t:'fill',q:'Sie sieht aus, als ob sie krank ___ (sein).',a:['wäre'],e:'sein → wäre. Implikation: Sie ist wahrscheinlich gar nicht krank – sie sieht nur so aus.'},
+      {t:'fill',q:'Er verhält sich, als ob er der Chef ___ (sein).',a:['wäre'],e:'sein → wäre. Er ist nicht der Chef, benimmt sich aber so. Klassisches Beispiel für als ob.'},
+      {t:'fill',q:'Sie spricht, als ob Deutsch ihre Muttersprache ___ (sein).',a:['wäre'],e:'sein → wäre. Ein Kompliment, das mit als ob formuliert wird: Sie spricht so gut, dass man es kaum glauben würde.'},
+      {t:'fill',q:'Er isst, als ob er tagelang nichts gegessen ___ (haben).',a:['hätte'],e:'Konjunktiv II Perfekt: hätte + Partizip II. Vorzeitig: Er hat (angeblich) tagelang nicht gegessen.'},
+      {t:'fill',q:'Er gibt Geld aus, als ob er Millionär ___ (sein).',a:['wäre'],e:'sein → wäre. Er ist kein Millionär, gibt aber trotzdem viel aus.'},
+      {t:'fill',q:'Sie redet, als wenn sie alles selbst gesehen ___ (haben).',a:['hätte'],e:'haben → hätte + Partizip II (Perfekt). Sie hat es nicht gesehen, spricht aber so, als ob sie dabei gewesen wäre.'},
+      {t:'fill',q:'Er tut so, als ob er schlafen ___ (wollen).',a:['wollte'],e:'wollen → wollte (Konjunktiv II ohne Umlaut). Er will gar nicht schlafen, täuscht es aber vor.'},
+      {t:'fill',q:'Es klingt, als ob jemand weinen ___ (würde-Form, er/es).',a:['würde'],e:'würde (er/es-Form) + Infinitiv. Alternativ: als ob jemand weinte. Beide Formen sind korrekt.'},
+      {t:'fill',q:'Das Kind schaut, als ob es Angst ___ (haben).',a:['hätte'],e:'haben → hätte. Das Kind hat vielleicht keine echte Angst, sieht aber so aus.'},
+      {t:'fill',q:'Sie spricht so laut, als wenn sie taub ___ (sein).',a:['wäre'],e:'sein → wäre. „Als wenn" ist eine Variante von „als ob" – grammatisch identisch.'},
+      {t:'fill',q:'Er läuft so schnell, als ob er in großer Eile ___ (sein).',a:['wäre'],e:'sein → wäre. Die Beobachtung (er läuft schnell) wird mit einer hypothetischen Erklärung verbunden.'},
+      {t:'fill',q:'Sie tut so, als ob sie mich nicht kennen ___ (würde-Form, sie).',a:['würde'],e:'würde (sie-Form) + Infinitiv. Alternativ: als ob sie mich nicht kennte. Bedeutung: Sie kennt mich, tut aber so, als ob nicht.'},
+      {t:'fill',q:'Er sieht aus, als ob er tagelang nicht geschlafen ___ (haben).',a:['hätte'],e:'Konjunktiv II Perfekt: hätte + Partizip II (geschlafen). Vorzeitig zur Gegenwart.'},
+      {t:'choice',q:'Welcher Satz ist grammatisch korrekt?',opts:['Er tut so, als ob er alles weiß.','Er tut so, als ob er alles wüsste.','Er tut so, als ob er alles gewusst hat.','Er tut so, als ob er alles wissen.'],ci:1,e:'Nach „als ob" muss der Konjunktiv II stehen: wüsste. Der Indikativ (weiß) wäre falsch. Die Perfektform (gewusst hat) ist ebenfalls falsch – man braucht Konjunktiv II: gewusst hätte.'}
+    ]
+  }
+];
+
+const state={answered:{},selected:{}};
+
+function norm(s){return s.trim().toLowerCase().replace(/\s+/g,' ');}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderFillQ(str){
+  return str.split('___').map((p,i,arr)=>{
+    const ep=esc(p).replace(/\([^)]+\)/g,'<span class="hint-text">$&</span>');
+    if(i<arr.length-1)
+      return ep+'<input class="blank-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>';
+    return ep;
+  }).join('');
+}
+
+function renderChoiceQ(str){
+  return esc(str)
+    .replace(/___/g,'<span style="display:inline-block;width:80px;border-bottom:2px solid #4a5568;vertical-align:bottom">&nbsp;</span>');
+}
+
+function sectionScore(sid){
+  const sec=SECTIONS.find(s=>s.id===sid);
+  let ok=0,done=0;
+  sec.ex.forEach((_,i)=>{
+    const k=`${sid}-${i}`;
+    if(state.answered[k]!==undefined){done++;if(state.answered[k])ok++;}
+  });
+  return{ok,done,total:sec.ex.length};
+}
+
+function globalScore(){
+  let ok=0,total=0;
+  SECTIONS.forEach(s=>{const sc=sectionScore(s.id);ok+=sc.ok;total+=sc.total;});
+  return{ok,total};
+}
+
+function updateProgress(){
+  const{ok,total}=globalScore();
+  document.getElementById('pFill').style.width=`${(ok/total)*100}%`;
+  document.getElementById('pText').textContent=`${ok} von ${total} Aufgaben richtig beantwortet`;
+}
+
+function updateBadge(sid){
+  const{ok,done,total}=sectionScore(sid);
+  const el=document.getElementById('badge-'+sid);
+  if(!el)return;
+  el.textContent=done>0?`${ok}/${total}`:'';
+  el.className='tab-score'+(ok===total&&done===total?' perfect':'');
+}
+
+function updateSecScore(sid){
+  const{ok,total}=sectionScore(sid);
+  const el=document.getElementById('ss-'+sid);
+  if(el)el.textContent=`${ok} von ${total} richtig`;
+}
+
+function checkComplete(sid){
+  const{done,ok,total}=sectionScore(sid);
+  if(done!==total)return;
+  const b=document.getElementById('done-'+sid);
+  document.getElementById('done-text-'+sid).textContent=
+    ok===total?`Perfekt! Alle ${total} Aufgaben richtig beantwortet!`:`${ok} von ${total} Aufgaben richtig.`;
+  b.classList.add('show');
+  b.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function checkFill(sid,idx){
+  const k=`${sid}-${idx}`;
+  if(state.answered[k]!==undefined)return;
+  const card=document.getElementById(`card-${sid}-${idx}`);
+  const inp=card.querySelector('.blank-input');
+  if(!inp||!inp.value.trim())return;
+  const ex=SECTIONS.find(s=>s.id===sid).ex[idx];
+  const ok=ex.a.some(a=>norm(a)===norm(inp.value));
+  state.answered[k]=ok;
+  inp.disabled=true;
+  inp.className='blank-input '+(ok?'is-correct':'is-wrong');
+  const fb=document.getElementById(`fb-${sid}-${idx}`);
+  fb.className='feedback-msg show '+(ok?'ok':'err');
+  fb.textContent=ok?'✓ Richtig!':'✗ Falsch — Richtig: „'+ex.a[0]+'"';
+  document.getElementById(`expl-${sid}-${idx}`).className='expl show';
+  document.getElementById(`cbtn-${sid}-${idx}`).disabled=true;
+  card.className='ex-card '+(ok?'correct':'wrong');
+  updateBadge(sid);updateSecScore(sid);updateProgress();checkComplete(sid);
+}
+
+function selectChoice(sid,idx,oi){
+  const k=`${sid}-${idx}`;
+  if(state.answered[k]!==undefined)return;
+  state.selected[k]=oi;
+  const ex=SECTIONS.find(s=>s.id===sid).ex[idx];
+  ex.opts.forEach((_,j)=>{
+    document.getElementById(`opt-${sid}-${idx}-${j}`).className='choice-btn'+(j===oi?' selected':'');
+  });
+  document.getElementById(`cbtn-${sid}-${idx}`).disabled=false;
+}
+
+function checkChoice(sid,idx){
+  const k=`${sid}-${idx}`;
+  if(state.answered[k]!==undefined)return;
+  const sel=state.selected[k];
+  if(sel===undefined)return;
+  const ex=SECTIONS.find(s=>s.id===sid).ex[idx];
+  const ok=sel===ex.ci;
+  state.answered[k]=ok;
+  ex.opts.forEach((_,j)=>{
+    const b=document.getElementById(`opt-${sid}-${idx}-${j}`);
+    b.disabled=true;
+    if(j===sel&&ok)b.className='choice-btn is-correct';
+    else if(j===sel&&!ok)b.className='choice-btn is-wrong';
+    else if(j===ex.ci)b.className='choice-btn show-correct';
+    else b.className='choice-btn';
+  });
+  const fb=document.getElementById(`fb-${sid}-${idx}`);
+  fb.className='feedback-msg show '+(ok?'ok':'err');
+  fb.textContent=ok?'✓ Richtig!':'✗ Falsch.';
+  document.getElementById(`expl-${sid}-${idx}`).className='expl show';
+  document.getElementById(`cbtn-${sid}-${idx}`).disabled=true;
+  const card=document.getElementById(`card-${sid}-${idx}`);
+  card.className='ex-card '+(ok?'correct':'wrong');
+  updateBadge(sid);updateSecScore(sid);updateProgress();checkComplete(sid);
+}
+
+function resetSection(sid){
+  const sec=SECTIONS.find(s=>s.id===sid);
+  sec.ex.forEach((ex,i)=>{
+    const k=`${sid}-${i}`;
+    delete state.answered[k];delete state.selected[k];
+    const card=document.getElementById(`card-${sid}-${i}`);
+    card.className='ex-card';
+    const fb=document.getElementById(`fb-${sid}-${i}`);
+    fb.className='feedback-msg';fb.textContent='';
+    document.getElementById(`expl-${sid}-${i}`).className='expl';
+    const cb=document.getElementById(`cbtn-${sid}-${i}`);
+    if(ex.t==='fill'){
+      const inp=card.querySelector('.blank-input');
+      if(inp){inp.value='';inp.disabled=false;inp.className='blank-input';}
+      cb.disabled=false;
+    } else {
+      ex.opts.forEach((_,j)=>{
+        const b=document.getElementById(`opt-${sid}-${i}-${j}`);
+        b.className='choice-btn';b.disabled=false;
+      });
+      cb.disabled=true;
+    }
+  });
+  document.getElementById('done-'+sid).classList.remove('show');
+  updateBadge(sid);updateSecScore(sid);updateProgress();
+}
+
+function switchTab(sid){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+sid).classList.add('active');
+  document.getElementById('sec-'+sid).classList.add('active');
+}
+
+function nextSection(sid){
+  const idx=SECTIONS.findIndex(s=>s.id===sid);
+  if(idx<SECTIONS.length-1)switchTab(SECTIONS[idx+1].id);
+}
+
+function buildCard(sec,ex,i){
+  const sid=sec.id;
+  if(ex.t==='fill'){
+    return `<div class="ex-card" id="card-${sid}-${i}">
+      <div class="ex-num">Aufgabe ${i+1} von ${sec.ex.length}</div>
+      <div class="ex-text">${renderFillQ(ex.q)}</div>
+      <div class="ex-actions">
+        <button class="check-btn" id="cbtn-${sid}-${i}" onclick="checkFill('${sid}',${i})">Prüfen</button>
+        <span class="feedback-msg" id="fb-${sid}-${i}"></span>
+      </div>
+      <div class="expl" id="expl-${sid}-${i}">${esc(ex.e)}</div>
+    </div>`;
+  } else {
+    const opts=ex.opts.map((o,j)=>
+      `<button class="choice-btn" id="opt-${sid}-${i}-${j}" onclick="selectChoice('${sid}',${i},${j})">${esc(o)}</button>`
+    ).join('');
+    return `<div class="ex-card" id="card-${sid}-${i}">
+      <div class="ex-num">Aufgabe ${i+1} von ${sec.ex.length}</div>
+      <div class="ex-text">${renderChoiceQ(ex.q)}</div>
+      <div class="choice-opts">${opts}</div>
+      <div class="ex-actions">
+        <button class="check-btn" id="cbtn-${sid}-${i}" onclick="checkChoice('${sid}',${i})" disabled>Prüfen</button>
+        <span class="feedback-msg" id="fb-${sid}-${i}"></span>
+      </div>
+      <div class="expl" id="expl-${sid}-${i}">${esc(ex.e)}</div>
+    </div>`;
+  }
+}
+
+function buildSection(sec,idx){
+  const hasNext=idx<SECTIONS.length-1;
+  const nextBtn=hasNext?`<button class="btn-next" onclick="nextSection('${sec.id}')">Nächster Abschnitt →</button>`:'';
+  return `<div class="section" id="sec-${sec.id}">
+    <div class="section-intro">
+      <div class="section-label">${esc(sec.label)}</div>
+      <h2>${esc(sec.title)}</h2>
+      ${sec.descHtml}
+      <div class="example-box"><div class="example-label">Beispiel</div>${sec.example}</div>
+    </div>
+    <div class="completion-banner" id="done-${sec.id}">
+      <h3>Abschnitt abgeschlossen!</h3>
+      <p id="done-text-${sec.id}"></p>
+    </div>
+    ${sec.ex.map((ex,i)=>buildCard(sec,ex,i)).join('')}
+    <div class="section-footer">
+      <span class="sec-score" id="ss-${sec.id}">0 von ${sec.ex.length} richtig</span>
+      <div class="footer-btns">
+        <button class="btn-ghost" onclick="resetSection('${sec.id}')">Zurücksetzen</button>
+        ${nextBtn}
+      </div>
+    </div>
+  </div>`;
+}
+
+function init(){
+  document.getElementById('tabNav').innerHTML=SECTIONS.map((s,i)=>
+    `<button class="tab-btn${i===0?' active':''}" id="tab-${s.id}" onclick="switchTab('${s.id}')">
+      ${esc(s.title)}<span class="tab-score" id="badge-${s.id}"></span>
+    </button>`
+  ).join('');
+
+  document.getElementById('main').innerHTML=SECTIONS.map((s,i)=>buildSection(s,i)).join('');
+  document.getElementById('sec-'+SECTIONS[0].id).classList.add('active');
+
+  SECTIONS.forEach(sec=>{
+    sec.ex.forEach((ex,i)=>{
+      if(ex.t!=='fill')return;
+      const card=document.getElementById(`card-${sec.id}-${i}`);
+      const inp=card&&card.querySelector('.blank-input');
+      if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter')checkFill(sec.id,i);});
+    });
+  });
+  updateProgress();
+}
+
+init();
+</script>
+</body>
+</html>
